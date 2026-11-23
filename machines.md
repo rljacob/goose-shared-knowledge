@@ -125,6 +125,7 @@ Document machine-specific details once here. Both assistants read this file and 
 - Performance tips (E3SM-specific):
 
 #### Software Engineering / HPC Details (swe-hpc-assistant)
+- 2026-11-15 on `chrlogin1.lcrc.anl.gov`: RHEL 8.10 kernel 4.18; `/soft` is a symlink to `/gpfs/fs1/soft/chrysalis`, and `/soft/climate` resolves to `/gpfs/fs1/home/software/climate` and is writable by jacob. Loaded default stack was Intel 20.0.4 + OpenMPI 4.1.6, with GCC 9.3.0 wrappers available; a separate Spack-latest Python 3.11.7 is first on PATH. Flux-core release v0.91.0 source was cloned under `/soft/climate/src/flux-core`. System RPM development dependencies needed by the official RHEL script are mostly absent (pkgconfig, zeromq4-devel, jansson-devel, lz4-devel, libarchive-devel, hwloc-devel, sqlite-devel, Python cffi/ply). No root/yum installation was attempted.
 - Compilers available (e.g., Intel, GNU, Cray, NVHPC):
 - Default/recommended compiler + version:
 - Key optimization flags used:
@@ -238,3 +239,6 @@ Created as part of swe-hpc-assistant scaffolding (SWE/HPC engineering focus).
 - Add specific HPC machine details on first use
 - Document sync strategy
 - Record machine-specific preferences for both domains
+
+### [2026-11-18] Chrysalis build verification
+- On `chrlogin1`, `SMS_Ld1.ne4pg2_oQU480.F1850.chrysalis_intel` built successfully with Intel classic + OpenMPI using `create_test --no-run`; the case is under `/lcrc/group/e3sm/jacob/scratch/chrys/SMS_Ld1.ne4pg2_oQU480.F1850.chrysalis_intel.goose_F1850_20261118`.
