@@ -83,6 +83,9 @@ Document machine-specific details once here. Both assistants read this file and 
 #### E3SM / Climate Science Details (scientific-assistant)
 - E3SM path: /Users/jacob/E3SM
 - Cannot run cases (not a supported machine)
+- [2026-11-29] UXarray MCP server installed: `uv tool install --python 3.12 uxarray-mcp` (v2026.11.1, uxarray 2026.11.0) -> `/Users/jacob/.local/bin/uxarray-mcp`; goose global extension `uxarray` (`uxarray-mcp serve`) exists in config.yaml but is DISABLED by default (user choice 2026-11-29); the scientific-assistant recipe supplies the uxarray extension instead. Local-only (no Globus Compute endpoint yet). `uxarray-mcp doctor` passes. Upgrade: `uv tool upgrade uxarray-mcp`.
+  - [2026-11-29] Laptop has `uxarray-mcp[hpc]` installed; endpoint `chrysalis` (UUID 80b5aba7-0952-4f0e-b0bf-a7646405a431, prefix `/lcrc/`, default) registered in `~/.config/uxarray-mcp/config.yaml`. Check with `uxarray-mcp doctor --endpoint chrysalis`.
+- [2026-11-29] Agent SSH to Chrysalis (Duo MFA) works ONLY by reusing the user's open Warp session socket: `ssh -o BatchMode=yes -o ControlMaster=no -o ControlPath=~/.ssh/<warp-session-id> chrysalis.lcrc.anl.gov` (find id via `ps aux | grep 'ControlPath=~/.ssh/'`). The `~/.ssh/connections/` sockets are only for the proxy host.
 
 #### Software Engineering / HPC Details (swe-hpc-assistant)
 - Compilers available: (to be recorded)
@@ -91,6 +94,16 @@ Document machine-specific details once here. Both assistants read this file and 
 ---
 
 ### HPC Machines
+
+#### Chrysalis (ANL LCRC) — uxarray-mcp Globus Compute endpoint
+- [2026-11-29] Login node chrlogin1; Slurm account `e3sm` (only assoc); partitions compute (default, 2d), debug (4h), priority (7d). No tmux on login nodes; use `hc` (herdr-core) for long-lived processes, not screen. Modules: `miniforge3/25.3.1`. pixi in ~/.pixi/bin.
+- uxarray-mcp repo clone: `/lcrc/group/e3sm/jacob/uxarray-mcp-server` (v2026.11.1). Worker conda env `~/.conda/envs/uxarray` (py3.12.16, uxarray 2026.11.0, uxarray-mcp --no-deps, globus-compute-endpoint 4.22.0).
+- Endpoint profile `~/.globus_compute/uxarray`, ID 80b5aba7-0952-4f0e-b0bf-a7646405a431. Workers = SlurmProvider (account e3sm, partition debug, 1 node, 1h walltime, max_blocks 1, init_blocks 0, SrunLauncher); login-node variant saved as `user_config_template.yaml.j2.localprovider`. Verified 2026-11-29: doctor passed, worker on chr-0494 (Slurm job 1336569), cold round trip ~34 s.
+- GOTCHA: repo `scripts/endpoint.sh configure` writes `engine:` into config.yaml; globus-compute-endpoint >=4.x refuses that. Fix: config.yaml has only `display_name`; engine/provider block lives in `user_config_template.yaml.j2` (hand-written, fixed worker_init activating conda env `uxarray`, ignores submit-time requirements). Re-running `endpoint.sh configure` will break it again.
+- Daemon runs under **hc** (herdr-core 0.1.16, `~/.local/bin/hc`; herdr 0.9.5 also installed) as terminal named `uxarray-endpoint` (user preference: hc/herdr, NOT screen/tmux). Status: `hc ls`, `hc read --lines 50 uxarray-endpoint`, `globus-compute-endpoint list` (in conda env uxarray after `module load miniforge3`).
+- Start: `cd /lcrc/group/e3sm/jacob/uxarray-mcp-server && hc run --bg --name uxarray-endpoint --no-parent --outlive-parent --label service=uxarray-mcp "CONDA_ENV=uxarray MODULES=miniforge3 bash -l ./scripts/endpoint.sh _do_start"`
+- Public web dir: `/lcrc/group/e3sm/public_html/jacob/` (mode 2775) → https://web.lcrc.anl.gov/public/e3sm/jacob/. Laptop helper `uxarray-publish FILE.png [--name X.png]` copies files there via the endpoint.
+- Restart: `globus-compute-endpoint stop uxarray; rm -f ~/.globus_compute/uxarray/daemon.pid; hc kill uxarray-endpoint; hc rm uxarray-endpoint;` then Start. hc core is per login node (chrlogin1) — reconnect to the same login node to manage it.
 
 #### [Machine Name - To Be Added]
 
