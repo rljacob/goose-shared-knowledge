@@ -242,3 +242,16 @@ Created as part of swe-hpc-assistant scaffolding (SWE/HPC engineering focus).
 
 ### [2026-11-18] Chrysalis build verification
 - On `chrlogin1`, `SMS_Ld1.ne4pg2_oQU480.F1850.chrysalis_intel` built successfully with Intel classic + OpenMPI using `create_test --no-run`; the case is under `/lcrc/group/e3sm/jacob/scratch/chrys/SMS_Ld1.ne4pg2_oQU480.F1850.chrysalis_intel.goose_F1850_20261118`.
+
+### [2026-11-23] Chrysalis gnu coupled BG test
+- `ERS_Vmct_Ld3.ne30pg2_r05_IcoswISC30E3r5_gis4to40.BGWCYCL1850.chrysalis_gnu.allactive-landiceBG` on commit 8c677b2a8d: SHAREDLIB_BUILD 147 s, MODEL_BUILD 262 s, submitted fine via create_test (create_test exits after submit; use `--wait` to block).
+- Same test re-laid out to NTASKS=512,NTHRDS=1,ROOTPE=0 (8 nodes at 64 MPI/node) via xmlchange + `case.setup --reset` + `case.build`; incremental rebuild took 68 s. Default PE layout for this test is 2752 PEs / 51 nodes.
+- Chrysalis queues (config_batch.xml): `debug` max 4 h / 20 nodes (create_test default for short tests), `compute` max 48 h / 492 nodes; Slurm also has `priority` (7 d). To change test wallclock: `./xmlchange --subgroup case.test JOB_QUEUE=compute,JOB_WALLCLOCK_TIME=08:00:00`. 8-node compute job started immediately on 2026-11-23.
+- IGELM_MLI landiceIG ERS_Ld3 at 128x1 on chrysalis_gnu: build 228 s, run 4 min on 2 nodes in `debug` (default 31:40 wallclock is plenty).
+
+## Chrysalis (LCRC, ANL) — chrlogin1.lcrc.anl.gov
+### E3SM / Climate Science Details
+- E3SM group space: /lcrc/group/e3sm2 (~3.04 PB, per-user ac.<name>/ dirs); ncdu index files at /lcrc/group/e3sm2/ncdu<Date> (ncdu 2.9.1 at /home/jacob/bin/ncdu)
+- Login node: Python 3.14, ~1 TB RAM
+- Public web space: anything under /lcrc/group/e3sm/public_html/diagnostic_output/ is served over HTTP at https://web.lcrc.anl.gov/public/e3sm/diagnostic_output/ (same relative path). zppy/E3SM Diags/MPAS-Analysis web output goes here; curated v3 diagnostics are in diagnostics_archive/production/.
+- E3SM grid/mesh files (2026-11-29): /lcrc/group/e3sm/public_html/inputdata/share/meshes/ (web: https://web.lcrc.anl.gov/public/e3sm/inputdata/share/meshes/). Subdirs: homme/ (ne*np4/pg2 .g and SCRIP), mpas/{ocean,sea-ice,unified}/, rof/, eul/. Used as grid files for UXarray analysis.
